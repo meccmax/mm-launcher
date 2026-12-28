@@ -909,6 +909,32 @@ Console.WriteLine("== Discord status and DayZ settings files ==");
           && Directory.GetFiles(dzDir, "drago_settings.DayZProfile.damaged-*").Length == 1, "a damaged file is renamed aside, not deleted");
 }
 
+Console.WriteLine("== Copy list / Paste list ==");
+{
+    var PF = typeof(MMLauncher.Core.Editor.PresetFormat);
+    _ = PF;
+    var copied = MMLauncher.Core.Editor.PresetFormat.ToText("MM Deer Isle | PvE | AI", [
+        new() { Id = 1559212036, Name = "CF" }, new() { Id = 2545327648, Name = "Dabs Framework" },
+        new() { Id = 3649958397, Name = "Terje-Skills" }, new() { Id = 2116157322, Name = "DayZ-Expansion-Licensed" }]);
+    Check(copied.StartsWith("MM Deer Isle | PvE | AI (4 mods, copied from MM Launcher)") && copied.Contains("?id=3649958397  Terje-Skills"),
+        "Copy list writes a readable list: heading, then link and name per mod");
+    var back = MMLauncher.Core.Editor.PresetFormat.ParseList(copied, "Pasted list");
+    Check(back.Name == "MM Deer Isle | PvE | AI" && back.Mods.Select(m => m.Name).SequenceEqual(["CF", "Dabs Framework", "Terje-Skills", "DayZ-Expansion-Licensed"])
+          && back.Mods[2].Id == 3649958397, "Paste list reads it back: server name, every mod and its name, in order");
+    var discord = "Here's our list:\n<https://steamcommunity.com/sharedfiles/filedetails/?id=1559212036> - CF\nhttps://steamcommunity.com/sharedfiles/filedetails/?id=1828439124&searchtext=vpp VPPAdminTools\n";
+    var fromDiscord = MMLauncher.Core.Editor.PresetFormat.ParseList(discord, "Pasted list");
+    Check(fromDiscord.Name == "Here's our list:" && fromDiscord.Mods.Select(m => m.Name).SequenceEqual(["CF", "VPPAdminTools"]),
+        "links pasted back from Discord (wrapped in < >, with extra link parts) keep their names");
+    var idNames = MMLauncher.Core.Editor.PresetFormat.ParseList("1559212036  CF\n2545327648 - Dabs Framework\n1828439124\n3649958397, 3649957186", "x");
+    Check(idNames.Mods.Select(m => (m.Id, m.Name)).SequenceEqual([(1559212036UL, "CF"), (2545327648UL, "Dabs Framework"), (1828439124UL, "1828439124"), (3649958397UL, "3649958397"), (3649957186UL, "3649957186")]),
+        "\"ID  name\" lines keep the name; bare IDs (one per line or comma-separated) still work");
+    Check(MMLauncher.Core.Editor.PresetFormat.ParseList("1559212036\n2545327648", "Fallback").Name == "Fallback"
+          && MMLauncher.Core.Editor.PresetFormat.ParseList("just some chat text", "x").Mods.Count == 0,
+        "no heading = the default name; text without mods gives nothing");
+    Check(MMLauncher.Core.Editor.PresetFormat.Parse(copied, "x").Mods.Select(m => m.Id).SequenceEqual(new ulong[] { 3649958397, 2116157322 }),
+        "as an Editor preset, CF and Dabs are left out (the Editor always loads them)");
+}
+
 Console.WriteLine("== Restart schedule ==");
 {
     var tz = TimeZoneInfo.CreateCustomTimeZone("test-5", TimeSpan.FromHours(-5), "test", "test");

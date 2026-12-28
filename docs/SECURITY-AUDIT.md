@@ -127,6 +127,10 @@ Covers everything added since the first audit: Friends, Mods page and Workshop s
 
 **R3 (code signing):** the SignPath Foundation application was declined (not enough public use yet). R3 stays open; reapply once more people use the launcher. Until then, every download is checked against `SHA256SUMS.txt` by the launcher's updater and `update-agent.bat`.
 
+## Review: 27 December 2026 (v0.19.0)
+
+**Copy list / Paste list.** Copy puts only the server's public mod list (Workshop IDs and the names the server announces) on the clipboard as plain text. Paste reads text from the clipboard only when the player clicks Paste list…, and only Workshop IDs (6 to 20 digits) and names are taken from it; names are shown as plain text and nothing in the pasted text is opened, run or fetched apart from the usual Workshop lookup of those IDs for names and sizes. Nothing is added until the player ticks mods and clicks Add, and downloads still go through Steam the same way as before. No new packages, no agent changes. Self-checks cover the copy format, reading it back, links pasted from Discord, "ID name" lines and plain IDs.
+
 ## Review: 22 November 2026 (v0.18.0)
 
 **Discord status.** Uses only the local pipe of the Discord app on the same PC (`\\.\pipe\discord-ipc-N`), with MM Launcher's public application ID; no tokens or secrets are involved and nothing is sent over the internet by the launcher. Replies are size-capped (64 KB) and read with a timeout; any error just drops the connection and retries every 30 seconds. It shows MM server names only; other servers appear as "a community server". Off with one setting. **Damaged-settings check** only reads DayZ's `DayZ.cfg` and `*_settings.DayZProfile`, and changes nothing unless the player clicks "Fix it", which renames the file (never deletes). Self-checks cover both, including a fake Discord.

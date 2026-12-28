@@ -106,6 +106,13 @@ public static partial class PresetFormat
     [GeneratedRegex(@"^\s*@?(?<id>\d{6,20})\s*$")]
     private static partial Regex IdLineRx();
 
+    /// <summary>"1559212036  CF" or "1559212036 - CF": an ID, then a name that doesn't start with a digit.</summary>
+    [GeneratedRegex(@"^\s*@?(?<id>\d{6,20})[\s\-\u2013\u2014|:]+(?<name>[^\d\s,;].*)$")]
+    private static partial Regex IdNameLineRx();
+
+    [GeneratedRegex(@"\(\s*\d+\s+mods?,\s*copied from MM Launcher\s*\)", RegexOptions.IgnoreCase)]
+    private static partial Regex CopiedNoteRx();
+
     /// <summary>
     /// Parses an exported preset (HTML), or text with Workshop links or IDs (one per line,
     /// or separated by ; or ,). Never throws; returns an empty preset if nothing is found.
@@ -128,6 +135,7 @@ public static partial class PresetFormat
         if (text.Length > MaxBytes) text = text[..MaxBytes];
         var preset = new EditorPreset { Name = Clean(fallbackName, 80) };
         var seen = new HashSet<ulong>();
+        bool namedFromText = false;
 
         void Add(ulong id, string name)
         {
@@ -152,18 +160,65 @@ public static partial class PresetFormat
             return preset;
         }
 
-        // Not a launcher export: take Workshop links in order, else bare IDs.
-        var links = LinkRx().Matches(text);
-        if (links.Count > 0)
+        // Not a launcher export: a text list, one mod per line, as "Copy list" writes it
+        // ("<Workshop link>  Name", or "<ID>  Name"), or just links / IDs. The first line without a
+        // mod in it, if it comes before the mods, is the list's name.
+        bool anyLinks = LinkRx().IsMatch(text);
+        foreach (var raw in text.Split('\n'))
         {
-            foreach (Match l in links)
-                if (ulong.TryParse(l.Groups["id"].Value, out var id)) Add(id, "");
-            return preset;
+            var line = raw.Trim().TrimEnd('\r');
+            if (line.Length == 0) continue;
+            if (anyLinks)
+            {
+                var links = LinkRx().Matches(line);
+                if (links.Count == 0) { NameFrom(line); continue; }
+                foreach (Match l in links)
+                    if (ulong.TryParse(l.Groups["id"].Value, out var id))
+                        Add(id, links.Count == 1 ? NameAfter(line, l.Index + l.Length) : "");
+                continue;
+            }
+            if (IdNameLineRx().Match(line) is { Success: true } named && ulong.TryParse(named.Groups["id"].Value, out var namedId))
+            {
+                Add(namedId, named.Groups["name"].Value);
+                continue;
+            }
+            bool found = false;
+            foreach (var part in line.Split([';', ','], StringSplitOptions.RemoveEmptyEntries))
+                if (IdLineRx().Match(part) is { Success: true } m && ulong.TryParse(m.Groups["id"].Value, out var id)) { Add(id, ""); found = true; }
+            if (!found) NameFrom(line);
         }
-        foreach (var part in text.Split(['\n', '\r', ';', ','], StringSplitOptions.RemoveEmptyEntries))
-            if (IdLineRx().Match(part) is { Success: true } m && ulong.TryParse(m.Groups["id"].Value, out var id))
-                Add(id, "");
         return preset;
+
+        // A heading line before any mod names the list (minus the "(58 mods, copied from MM Launcher)" note).
+        void NameFrom(string line)
+        {
+            if (preset.Mods.Count > 0 || namedFromText) return;
+            var name = Clean(CopiedNoteRx().Replace(line, ""), 80).Trim().TrimStart('#').Trim();
+            if (name.Length > 0) { preset.Name = name; namedFromText = true; }
+        }
+    }
+
+    /// <summary>The text after a Workshop link on the same line: the mod's name, if one was written there.</summary>
+    private static string NameAfter(string line, int end)
+    {
+        var rest = line[end..];
+        rest = Regex.Replace(rest, @"^\S*", "");            // the rest of the link (&searchtext=…, a closing >)
+        return rest.Trim().TrimStart('-', '\u2013', '\u2014', '|', ':', '\t').Trim();
+    }
+
+    /// <summary>
+    /// A server's (or any) mod list as plain text, one mod per line, for the clipboard or a Discord
+    /// message: "Name (N mods, copied from MM Launcher)", then "&lt;Workshop link&gt;  &lt;mod name&gt;".
+    /// Reads back with <see cref="ParseList"/>, names included.
+    /// </summary>
+    public static string ToText(string name, IEnumerable<PresetMod> mods)
+    {
+        var list = mods.Where(m => m.Id != 0).ToList();
+        var sb = new StringBuilder();
+        sb.AppendLine($"{Clean(name, 80)} ({list.Count} mods, copied from MM Launcher)");
+        foreach (var m in list)
+            sb.AppendLine($"https://steamcommunity.com/sharedfiles/filedetails/?id={m.Id}  {Clean(m.Name, 120)}");
+        return sb.ToString();
     }
 
     /// <summary>Writes a preset in the DayZ launcher's HTML format (it can import it back).</summary>

@@ -292,9 +292,17 @@ public partial class MainViewModel
 
     /// <summary>Adds Workshop IDs or links typed or pasted into the box (several at once is fine).</summary>
     [RelayCommand]
-    private void AddModsFromText()
+    private async Task AddModsFromTextAsync()
     {
         if (SelectedPreset is not { Shared: false } p) return;
+        // Several mods pasted (like a server's copied list): let the player pick which ones.
+        var list = PresetFormat.ParseList(AddModText, "Pasted list");
+        if (list.Mods.Count > 1)
+        {
+            AddModText = "";
+            await PickIntoPresetAsync(list);
+            return;
+        }
         var parsed = PresetFormat.Parse(AddModText, "");
         int added = AddToPreset(p, parsed.Mods);
         StatusMessage = added > 0 ? $"Added {added} mod(s)" : "No new Workshop IDs or links found in that text.";

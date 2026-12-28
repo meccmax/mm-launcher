@@ -12,6 +12,12 @@ public partial class MainWindow : Window
         DataContextChanged += (_, _) =>
         {
             if (DataContext is not MainViewModel vm) return;
+            vm.ReadClipboard = async () => Clipboard != null ? await Clipboard.GetTextAsync() : null;
+            vm.OpenModPicker = async picker =>
+            {
+                await new ModPickerDialog { DataContext = picker }.ShowDialog(this);
+                return picker.Confirmed;
+            };
             vm.CopyToClipboard = async text =>
             {
                 if (Clipboard != null) await Clipboard.SetTextAsync(text);

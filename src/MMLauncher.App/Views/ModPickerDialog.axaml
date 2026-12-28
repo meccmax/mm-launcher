@@ -1,0 +1,56 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:MMLauncher.App.ViewModels"
+        x:Class="MMLauncher.App.Views.ModPickerDialog"
+        x:DataType="vm:ModPickerViewModel"
+        Title="Pick mods"
+        Width="680" Height="640" MinWidth="520" MinHeight="420"
+        WindowStartupLocation="CenterOwner"
+        Icon="avares://MMLauncher/Assets/mm.ico"
+        Background="{DynamicResource Panel}">
+  <Grid Margin="22" RowDefinitions="Auto,Auto,Auto,*,Auto,Auto">
+    <TextBlock Grid.Row="0" Text="{Binding Heading}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+    <TextBlock Grid.Row="1" Margin="0,6,0,12" Foreground="{DynamicResource Silver}" FontSize="12" TextWrapping="Wrap"
+               Text="Tick the mods you want in your DayZ Editor preset. CF, Dabs Framework and the DayZ Editor are always loaded, so they're not in the choice." />
+    <DockPanel Grid.Row="2" Margin="0,0,0,8">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center" Margin="12,0,0,0">
+        <Button Classes="link" FontSize="12" Padding="0" Content="Select all" Command="{Binding SelectShownCommand}"
+                ToolTip.Tip="Tick every mod shown (after the search)" />
+        <Button Classes="link" FontSize="12" Padding="0" Content="Select none" Command="{Binding SelectNoneCommand}" />
+      </StackPanel>
+      <TextBox x:Name="SearchBox" Watermark="Search by name or ID" Text="{Binding Filter}" />
+    </DockPanel>
+    <Border Grid.Row="3" Background="{DynamicResource Panel2}" CornerRadius="4" BorderBrush="{DynamicResource Line}" BorderThickness="1">
+      <ScrollViewer>
+        <ItemsControl ItemsSource="{Binding Shown}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:PickMod">
+              <Grid ColumnDefinitions="Auto,*,Auto" Margin="10,3" ToolTip.Tip="{Binding IdText}" Opacity="{Binding RowOpacity}">
+                <CheckBox Grid.Column="0" IsChecked="{Binding Selected}" IsEnabled="{Binding CanPick}" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Margin="4,0,12,0" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding IdText}" FontSize="11" Classes="muted" />
+                </StackPanel>
+                <TextBlock Grid.Column="2" Text="{Binding Note}" FontSize="11" Foreground="{DynamicResource Silver}" VerticalAlignment="Center" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Border>
+    <Grid Grid.Row="4" Margin="0,14,0,0" ColumnDefinitions="Auto,8,*,8,*" RowDefinitions="Auto,Auto">
+      <TextBlock Grid.Column="0" Text="Add to" VerticalAlignment="Center" FontSize="13" />
+      <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedTarget}">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:PickTarget"><TextBlock Text="{Binding Label}" /></DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+      <TextBox Grid.Column="4" Watermark="New preset's name" Text="{Binding NewPresetName}" IsVisible="{Binding IsNewTarget}" MaxLength="80" />
+      <TextBlock Grid.Row="1" Grid.ColumnSpan="5" Margin="0,8,0,0" Text="{Binding Summary}" FontSize="12" Foreground="{DynamicResource Silver}" />
+    </Grid>
+    <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,14,0,0">
+      <Button Classes="ghost" Content="Cancel" Click="OnCancel" />
+      <Button Classes="primary" Content="{Binding AddText}" IsEnabled="{Binding CanAdd}" Click="OnAdd" IsDefault="True" />
+    </StackPanel>
+  </Grid>
+</Window>

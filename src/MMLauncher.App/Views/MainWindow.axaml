@@ -421,6 +421,9 @@
                       ToolTip.Tip="How busy this server has been over the last day and week" />
             </StackPanel>
             <DockPanel IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsModsDetails}" VerticalAlignment="Center">
+            <Button DockPanel.Dock="Right" Classes="link" FontSize="11" Padding="0" Margin="12,0,0,0" Content="Copy list" VerticalAlignment="Center"
+                    Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).CopyServerModsCommand}" IsVisible="{Binding HasMods}"
+                    ToolTip.Tip="Copy this server's mod list. Paste it on the DAYZ EDITOR page (Paste list) to pick mods for a preset, or into Discord to share it." />
             <Button DockPanel.Dock="Right" Classes="link" FontSize="11" Padding="0" Margin="12,0,0,0" Content="Export list…" VerticalAlignment="Center"
                     Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ExportServerModsCommand}" IsVisible="{Binding HasMods}"
                     ToolTip.Tip="Save this server's mod list (in load order) as a preset file the DayZ launcher and MM Launcher can import" />
@@ -570,6 +573,8 @@
             <Button Classes="ghost" Content="New" Command="{Binding NewPresetCommand}" Margin="0,0,6,6" ToolTip.Tip="Start an empty preset" />
             <Button Classes="ghost" Content="Import…" Command="{Binding ImportPresetCommand}" Margin="0,0,6,6"
                     ToolTip.Tip="A preset exported from the DayZ launcher (.html), or a text file of Workshop IDs or links" />
+            <Button Classes="ghost" Content="Paste list…" Command="{Binding PasteModListCommand}" Margin="0,0,6,6"
+                    ToolTip.Tip="Paste a mod list you copied (Copy list on a server's mods, or Workshop links from anywhere) and pick which mods to add" />
             <Button Classes="ghost" Content="Copy" Command="{Binding CopyPresetCommand}" Margin="0,0,6,6" IsEnabled="{Binding HasPreset}"
                     ToolTip.Tip="Make your own editable copy of this preset" />
             <Button Classes="ghost" Content="Delete" Command="{Binding DeletePresetCommand}" Margin="0,0,6,6" IsVisible="{Binding PresetEditable}" />
@@ -636,7 +641,8 @@
             <Button Grid.Column="4" Classes="ghost" Content="Add" Command="{Binding AddInstalledModCommand}" />
           </Grid>
           <Grid ColumnDefinitions="*,8,Auto">
-            <TextBox Grid.Column="0" Watermark="…or paste Workshop IDs or links (several at once is fine)" Text="{Binding AddModText}" />
+            <TextBox Grid.Column="0" Watermark="…or paste Workshop IDs or links (several at once: you pick which to add)" Text="{Binding AddModText}"
+                     AcceptsReturn="True" TextWrapping="NoWrap" MaxHeight="96" />
             <Button Grid.Column="2" Classes="ghost" Content="Add" Command="{Binding AddModsFromTextCommand}" />
           </Grid>
           <TextBlock Text="{Binding EditorNote}" Foreground="{DynamicResource Warn}" FontSize="12" TextWrapping="Wrap"

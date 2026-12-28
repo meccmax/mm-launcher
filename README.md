@@ -125,6 +125,7 @@ The **DAYZ EDITOR** page starts DayZ offline (main menu, no server) with Communi
 
 - **Presets:** players' own presets are saved in `editor-presets.jsonc`. Mods can be added from what's already downloaded, or by pasting Workshop IDs or links. The load order can be changed with ▲/▼.
 - **Import / Export:** uses the DayZ launcher's preset file (Mods > Presets > Export, `.html`). A text file of Workshop IDs or links also imports.
+- **Pick mods from a server (v0.19):** **Copy list** in a server's mod list copies its mods as plain text (a heading with the server's name, then one Workshop link and mod name per line), which also reads well pasted into Discord. On the DAYZ EDITOR page, **Paste list…** reads that from the clipboard and opens a picker: tick the mods you want (search, Select all / none; each row shows whether it's downloaded and its size), then add them to the current preset or a new one named after the server. CF, Dabs Framework, DayZ-Editor and mods already in the preset can't be ticked. Pasting several mods into the ADD MODS box opens the same picker.
 - **Shared MM presets:** `.html` or `.txt` files placed in the agent's `editor-presets` folder appear in every launcher as read-only "shared by MM" presets. Players click Copy to make their own version.
 
 ### Join + mod sync (milestones 2 and 3)
